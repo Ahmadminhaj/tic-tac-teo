@@ -1,0 +1,291 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent-x: #38bdf8;
+  --accent-o: #fb7185;
+  --win: #22c55e;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.app {
+  background: var(--card);
+  padding: 1.75rem;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.4);
+}
+
+h1 {
+  margin-bottom: 1.25rem;
+  font-size: 1.75rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Setup Screen */
+.mode-select {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.2rem;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 0.65rem;
+  border: 2px solid #334155;
+  background: #0f172a;
+  color: var(--muted);
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  border-color: var(--accent-x);
+  color: var(--text);
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.input-group {
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.35rem;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+}
+
+.input-group input:focus {
+  border-color: var(--accent-x);
+}
+
+/* Game Screen */
+.status {
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent-x);
+}
+
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 1.1rem;
+  padding: 0.65rem 0.85rem;
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 10px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 85px;
+  font-size: 2.4rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  background: #334155;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.cell:hover:not(:disabled) {
+  background: #475569;
+  transform: scale(1.02);
+}
+
+.cell.x { color: var(--accent-x); }
+.cell.o { color: var(--accent-o); }
+.cell.win {
+  background: rgba(34, 197, 94, 0.25);
+  outline: 2px solid var(--win);
+}
+
+.controls {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.primary-btn, .secondary-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: var(--accent-x);
+  color: #0f172a;
+}
+
+.secondary-btn {
+  background: #475569;
+  color: var(--text);
+}
+/* Winner Popup Modal */
+/* Result Popup Modal (Win / Loss / Draw) */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-box {
+  background: var(--card);
+  border: 1px solid #334155;
+  border-radius: 18px;
+  padding: 1.75rem 1.5rem;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  animation: popIn 0.22s ease-out;
+}
+
+.trophy {
+  font-size: 2.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-box h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.modal-box.result-win h2 {
+  color: var(--win);
+}
+
+.modal-box.result-loss h2 {
+  color: var(--accent-o);
+}
+
+.modal-box.result-draw h2 {
+  color: var(--accent-x);
+}
+
+.modal-box p {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-bottom: 1.4rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.7rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Statistics Grid inside Modal */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 0.85rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+.win-card .stat-value { color: var(--win); }
+.loss-card .stat-value { color: var(--accent-o); }
+.draw-card .stat-value { color: var(--accent-x); }
+
+.win-rate-bar {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 10px;
+  padding: 0.6rem;
+  font-size: 0.92rem;
+  margin-bottom: 1.25rem;
+}
