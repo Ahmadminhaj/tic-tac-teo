@@ -1,399 +1,113 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ml">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic-Tac-Toe</title>
-    <style>
-        :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --text-color: #f8fafc;
-            --accent-x: #38bdf8;
-            --accent-o: #f43f5e;
-            --border-color: #334155;
-            --hover-color: #2563eb;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 1rem;
-        }
-
-        .container {
-            text-align: center;
-            background: var(--card-bg);
-            padding: 2rem;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-            max-width: 400px;
-            width: 100%;
-        }
-
-        h1 {
-            margin-bottom: 1rem;
-            font-size: 2rem;
-        }
-
-        .setup-screen, .game-screen {
-            display: none;
-        }
-
-        .setup-screen.active, .game-screen.active {
-            display: block;
-        }
-
-        .input-group {
-            margin-bottom: 1rem;
-            text-align: left;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 0.3rem;
-            font-size: 0.9rem;
-        }
-
-        .input-group input, .input-group select {
-            width: 100%;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            border: 1px solid var(--border-color);
-            background: var(--bg-color);
-            color: var(--text-color);
-            font-size: 1rem;
-        }
-
-        .scoreboard {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 1.5rem;
-            font-size: 0.85rem;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-        }
-
-        .score-item span {
-            display: block;
-            font-weight: bold;
-            font-size: 1.2rem;
-            margin-top: 0.25rem;
-        }
-
-        .score-x { color: var(--accent-x); }
-        .score-o { color: var(--accent-o); }
-
-        #status {
-            font-size: 1.1rem;
-            margin-bottom: 1.5rem;
-            font-weight: 500;
-            height: 1.5rem;
-        }
-
-        .board {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 1.5rem;
-        }
-
-        .cell {
-            background-color: var(--bg-color);
-            aspect-ratio: 1;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            border: 2px solid var(--border-color);
-        }
-
-        .cell:hover {
-            background-color: #334155;
-        }
-
-        /* Fixed missing/uncolored styling for X and O */
-        .cell.x { color: var(--accent-x); }
-        .cell.o { color: var(--accent-o); }
-
-        .cell.winner {
-            background-color: rgba(56, 189, 248, 0.2);
-            border-color: var(--accent-x);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 0.5rem;
-        }
-
-        .action-btn {
-            background-color: var(--hover-color);
-            color: white;
-            border: none;
-            padding: 0.75rem;
-            font-size: 0.9rem;
-            font-weight: bold;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.2s;
-        }
-
-        .action-btn:hover { background-color: #1d4ed8; }
-        .btn-secondary { background-color: #475569; }
-        .btn-secondary:hover { background-color: #334155; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <main class="app">
+    <h1>Tic-Tac-Toe</h1>
 
-    <div class="container">
-        <h1>Tic-Tac-Toe</h1>
+    <!-- 1. Setup Screen (കളി തുടങ്ങുന്നതിന് മുൻപുള്ള ഭാഗം) -->
+    <section id="setup-screen" class="screen">
+      <div class="mode-select">
+        <button id="mode-pvp" class="mode-btn active" type="button">2 Players</button>
+        <button id="mode-ai" class="mode-btn" type="button">vs Computer</button>
+      </div>
 
-        <!-- Setup Screen for Names and Mode -->
-        <div id="setup-screen" class="setup-screen active">
-            <div class="input-group">
-                <label for="player1-name">Player X Name:</label>
-                <input type="text" id="player1-name" value="Player 1">
-            </div>
-            <div class="input-group" id="player2-group">
-                <label for="player2-name">Player O Name:</label>
-                <input type="text" id="player2-name" value="Player 2">
-            </div>
-            <div class="input-group">
-                <label for="game-mode">Game Mode:</label>
-                <select id="game-mode" onchange="toggleMode()">
-                    <option value="pvp">Two Players (Friend)</option>
-                    <option value="pve">Single Player (vs Computer)</option>
-                </select>
-            </div>
-            <button class="action-btn" onclick="startGame()">Start Game</button>
+      <div class="input-group">
+        <label for="player-x-name">Player X Name</label>
+        <input type="text" id="player-x-name" placeholder="example: Minhaj" maxlength="15" />
+      </div>
+
+      <div class="input-group" id="player-o-group">
+        <label for="player-o-name">Player O Name</label>
+        <input type="text" id="player-o-name" placeholder="examble: Friend" maxlength="15" />
+      </div>
+
+      <button id="start-btn" class="primary-btn" type="button">Play Game</button>
+      <button id="open-stats-btn" class="secondary-btn" type="button" style="margin-top: 0.6rem;">📊 Match Stats</button>
+    </section>
+
+    <!-- 2. Game Screen (കളിക്കളം) -->
+    <section id="game-screen" class="screen hidden">
+      <p id="status" class="status">Player X's Turn</p>
+
+      <div class="scoreboard">
+        <div><span id="label-x">Player X</span>: <strong id="score-x">0</strong></div>
+        <div>Draws: <strong id="score-draw">0</strong></div>
+        <div><span id="label-o">Player O</span>: <strong id="score-o">0</strong></div>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="Tic Tac Toe Board">
+        <button class="cell" data-index="0" type="button"></button>
+        <button class="cell" data-index="1" type="button"></button>
+        <button class="cell" data-index="2" type="button"></button>
+        <button class="cell" data-index="3" type="button"></button>
+        <button class="cell" data-index="4" type="button"></button>
+        <button class="cell" data-index="5" type="button"></button>
+        <button class="cell" data-index="6" type="button"></button>
+        <button class="cell" data-index="7" type="button"></button>
+        <button class="cell" data-index="8" type="button"></button>
+      </div>
+
+      <div class="controls">
+        <button id="restart-btn" class="primary-btn" type="button">Play Again</button>
+        <button id="back-btn" class="secondary-btn" type="button">Change Setup</button>
+      </div>
+    </section>
+  <!-- 3. Winner Popup Modal -->
+    <div id="winner-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="winner-text">
+      <div class="modal-box">
+        <div class="trophy">🏆</div>
+        <h2 id="winner-text">Player X Wins!</h2>
+        <p id="winner-subtext">അഭിനന്ദനങ്ങൾ! കളി വിജയിച്ചിരിക്കുന്നു.</p>
+        <div class="modal-actions">
+          <button id="popup-restart-btn" class="primary-btn" type="button">Restart</button>
+          <button id="popup-exit-btn" class="secondary-btn" type="button">Exit</button>
         </div>
-
-        <!-- Game Screen -->
-        <div id="game-screen" class="game-screen">
-            <div class="scoreboard">
-                <div class="score-item score-x"><span id="label-x">Player X</span> <span id="count-x">0</span></div>
-                <div class="score-item">Ties <span id="count-ties">0</span></div>
-                <div class="score-item score-o"><span id="label-o">Player O</span> <span id="count-o">0</span></div>
-            </div>
-
-            <div id="status">Player X's turn</div>
-
-            <div class="board" id="board">
-                <div class="cell" data-index="0"></div>
-                <div class="cell" data-index="1"></div>
-                <div class="cell" data-index="2"></div>
-                <div class="cell" data-index="3"></div>
-                <div class="cell" data-index="4"></div>
-                <div class="cell" data-index="5"></div>
-                <div class="cell" data-index="6"></div>
-                <div class="cell" data-index="7"></div>
-                <div class="cell" data-index="8"></div>
-            </div>
-
-            <div class="btn-group">
-                <button id="reset-btn" class="action-btn" onclick="handleRestartGame()">Next Round</button>
-                <button class="action-btn btn-secondary" onclick="resetScores()">Reset Scores</button>
-            </div>
-            <button class="action-btn btn-secondary" style="margin-top: 5px;" onclick="goToSettings()">Change Settings</button>
-        </div>
+      </div>
     </div>
+    <!-- 4. Match Statistics Modal -->
+    <div id="stats-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="modal-box">
+        <div class="trophy">📊</div>
+        <h2 id="stats-title" style="color: var(--accent-x);">Match Statistics</h2>
+        <p>നിങ്ങളുടെ ഇതുവരെയുള്ള കളികളുടെ വിവരങ്ങൾ</p>
 
-    <script>
-        const setupScreen = document.getElementById('setup-screen');
-        const gameScreen = document.getElementById('game-screen');
-        const board = document.getElementById('board');
-        const cells = document.querySelectorAll('.cell');
-        const statusDisplay = document.getElementById('status');
-        
-        const countX = document.getElementById('count-x');
-        const countO = document.getElementById('count-o');
-        const countTies = document.getElementById('count-ties');
-        const labelX = document.getElementById('label-x');
-        const labelO = document.getElementById('label-o');
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="stat-total">0</span>
+            <span class="stat-label">Total Played</span>
+          </div>
+          <div class="stat-card win-card">
+            <span class="stat-value" id="stat-wins">0</span>
+            <span class="stat-label">Wins</span>
+          </div>
+          <div class="stat-card loss-card">
+            <span class="stat-value" id="stat-losses">0</span>
+            <span class="stat-label">Losses</span>
+          </div>
+          <div class="stat-card draw-card">
+            <span class="stat-value" id="stat-draws">0</span>
+            <span class="stat-label">Draws</span>
+          </div>
+        </div>
 
-        let gameState = ['', '', '', '', '', '', '', '', ''];
-        let currentPlayer = 'X';
-        let isGameActive = true;
-        let isVsComputer = false;
+        <div class="win-rate-bar">
+          Win Rate: <strong id="stat-rate">0%</strong>
+        </div>
 
-        let p1Name = 'Player 1';
-        let p2Name = 'Player 2';
+        <div class="modal-actions">
+          <button id="reset-stats-btn" class="secondary-btn" type="button">Reset Stats</button>
+          <button id="close-stats-btn" class="primary-btn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </main>
 
-        let scores = {
-            X: parseInt(localStorage.getItem('tictactoe_score_x')) || 0,
-            O: parseInt(localStorage.getItem('tictactoe_score_o')) || 0,
-            ties: parseInt(localStorage.getItem('tictactoe_score_ties')) || 0
-        };
-
-        const winningConditions = [
-            [0, 1, 2], [3, 4, 5], [6, 7, 8],
-            [0, 3, 6], [1, 4, 7], [2, 5, 8],
-            [0, 4, 8], [2, 4, 6]
-        ];
-
-        function updateScoreboardDOM() {
-            countX.textContent = scores.X;
-            countO.textContent = scores.O;
-            countTies.textContent = scores.ties;
-        }
-
-        function toggleMode() {
-            const mode = document.getElementById('game-mode').value;
-            const p2Group = document.getElementById('player2-group');
-            if (mode === 'pve') {
-                p2Group.style.display = 'none';
-                document.getElementById('player2-name').value = 'Computer';
-            } else {
-                p2Group.style.display = 'block';
-                document.getElementById('player2-name').value = 'Player 2';
-            }
-        }
-
-        function startGame() {
-            p1Name = document.getElementById('player1-name').value.trim() || 'Player 1';
-            p2Name = document.getElementById('player2-name').value.trim() || 'Player 2';
-            isVsComputer = document.getElementById('game-mode').value === 'pve';
-
-            labelX.textContent = p1Name;
-            labelO.textContent = p2Name;
-
-            setupScreen.classList.remove('active');
-            gameScreen.classList.add('active');
-
-            updateScoreboardDOM();
-            statusDisplay.textContent = `${p1Name}'s turn`;
-        }
-
-        function goToSettings() {
-            gameScreen.classList.remove('active');
-            setupScreen.classList.add('active');
-        }
-
-        function handleCellClick(e) {
-            const clickedCell = e.target;
-            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
-
-            if (gameState[clickedIndex] !== '' || !isGameActive) return;
-
-            makeMove(clickedIndex, currentPlayer);
-
-            if (isGameActive && isVsComputer && currentPlayer === 'O') {
-                setTimeout(computerMove, 400);
-            }
-        }
-
-        function makeMove(index, player) {
-            gameState[index] = player;
-            cells[index].textContent = player;
-            cells[index].classList.add(player.toLowerCase());
-
-            checkResultValidation();
-        }
-
-        function computerMove() {
-            if (!isGameActive) return;
-
-            let emptyCells = [];
-            gameState.forEach((val, idx) => {
-                if (val === '') emptyCells.push(idx);
-            });
-
-            if (emptyCells.length === 0) return;
-
-            let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-            makeMove(randomIndex, 'O');
-        }
-
-        function checkResultValidation() {
-            let roundWon = false;
-            let winningCombo = [];
-
-            for (let i = 0; i < winningConditions.length; i++) {
-                const [a, b, c] = winningConditions[i];
-                if (gameState[a] === '' || gameState[b] === '' || gameState[c] === '') continue;
-                if (gameState[a] === gameState[b] && gameState[b] === gameState[c]) {
-                    roundWon = true;
-                    winningCombo = [a, b, c];
-                    break;
-                }
-            }
-
-            if (roundWon) {
-                let winnerName = currentPlayer === 'X' ? p1Name : p2Name;
-                statusDisplay.textContent = `${winnerName} Wins!`;
-                scores[currentPlayer]++;
-                saveScores();
-                updateScoreboardDOM();
-                highlightWinner(winningCombo);
-                isGameActive = false;
-                return;
-            }
-
-            let roundDraw = !gameState.includes('');
-            if (roundDraw) {
-                statusDisplay.textContent = `It's a Tie!`;
-                scores.ties++;
-                saveScores();
-                updateScoreboardDOM();
-                isGameActive = false;
-                return;
-            }
-
-            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-            let activeName = currentPlayer === 'X' ? p1Name : p2Name;
-            statusDisplay.textContent = `${activeName}'s turn`;
-        }
-
-        function saveScores() {
-            localStorage.setItem('tictactoe_score_x', scores.X);
-            localStorage.setItem('tictactoe_score_o', scores.O);
-            localStorage.setItem('tictactoe_score_ties', scores.ties);
-        }
-
-        function resetScores() {
-            scores = { X: 0, O: 0, ties: 0 };
-            saveScores();
-            updateScoreboardDOM();
-        }
-
-        function highlightWinner(combo) {
-            combo.forEach(index => {
-                cells[index].classList.add('winner');
-            });
-        }
-
-        function handleRestartGame() {
-            gameState = ['', '', '', '', '', '', '', '', ''];
-            isGameActive = true;
-            currentPlayer = 'X';
-            statusDisplay.textContent = `${p1Name}'s turn`;
-            
-            cells.forEach(cell => {
-                cell.textContent = '';
-                cell.classList.remove('x', 'o', 'winner');
-            });
-        }
-
-        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
-    </script>
+  <script src="script.js"></script>
 </body>
 </html>
